@@ -1,0 +1,14 @@
+import { z } from 'zod';
+export const categories = ['Music', 'Workshop', 'Travel', 'Community'] as const;
+export const eventSchema = z.object({ name: z.string().trim().min(1).max(120), capacity: z.number().int().min(1).max(100000), category: z.enum(categories), startsAt: z.string().datetime({ offset: true }).refine(value => Date.parse(value) > Date.now(), 'Choose a future date'), venue: z.string().trim().min(1).max(160), description: z.string().max(2000) });
+export const holdSchema = z.object({ eventId: z.string().uuid(), seats: z.number().int().min(1).max(100000) });
+export const confirmSchema = z.object({ holdId: z.string().uuid(), idempotencyKey: z.string().min(1).max(128) });
+export const cancelSchema = z.object({ id: z.string().uuid(), kind: z.enum(['hold', 'booking']) });
+export const eventResultSchema = z.object({ id: z.string().uuid(), organiser_id: z.string().nullable(), name: z.string(), capacity: z.number(), category: z.string(), starts_at: z.string(), venue: z.string(), description: z.string(), featured: z.boolean(), available: z.number(), active_holds: z.number(), confirmed_bookings: z.number(), server_now: z.string() });
+export const holdResultSchema = z.object({ id: z.string(), event_id: z.string(), seats: z.number(), status: z.string(), expires_at: z.string(), server_now: z.string() });
+export const bookingResultSchema = z.object({ id: z.string(), hold_id: z.string(), event_id: z.string(), seats: z.number(), status: z.string(), created_at: z.string() });
+export const reservationSchema = z.object({ id: z.string(), event_id: z.string(), seats: z.number(), status: z.string(), event_name: z.string(), category: z.string(), venue: z.string(), starts_at: z.string(), expires_at: z.string().optional(), created_at: z.string() });
+export const reservationsResultSchema = z.object({ server_now: z.string(), holds: z.array(reservationSchema), bookings: z.array(reservationSchema) });
+export type BookingEvent = z.infer<typeof eventResultSchema>;
+export type Hold = z.infer<typeof holdResultSchema>;
+export type Reservation = z.infer<typeof reservationSchema>;
